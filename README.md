@@ -2,6 +2,24 @@
 
 An offline-capable image processing application featuring face recognition, image similarity search, and AI-powered image captioning. Built to run on low-end devices without requiring a GPU or internet connection.
 
+## Table of Contents
+
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Installation](#installation)
+- [Usage](#usage)
+  - [Place Your Images](#1-place-your-images)
+  - [Precompute Image Vectors](#2-precompute-image-vectors)
+  - [Run the Application](#3-run-the-application)
+- [How It Works](#how-it-works)
+  - [Face Recognition](#face-recognition)
+  - [Image Similarity Search](#image-similarity-search)
+  - [Image Captioning](#image-captioning)
+- [API Endpoints](#api-endpoints)
+- [Configuration](#configuration)
+- [Requirements](#requirements)
+
 ## Features
 
 - **Face Recognition** - Register and authenticate users via webcam face scan
@@ -106,46 +124,56 @@ The app starts at `http://127.0.0.1:5000`.
 
 ### Face Recognition
 
-1. **Detection** - OpenCV Haar Cascade classifier locates the face in the frame
-2. **Preprocessing** - Face is cropped, converted to grayscale, resized to 100x100, and histogram-equalized
-3. **Feature Extraction** - Local Binary Pattern (LBP) texture descriptor computes a 256-dimensional histogram
-4. **Matching** - Cosine distance compares captured encoding against stored encodings (threshold: 0.55)
+> Code: `services/face_service.py`
+
+1. **Detection** - OpenCV Haar Cascade classifier locates the face in the frame (`face_service.py:29-36`)
+2. **Preprocessing** - Face is cropped, converted to grayscale, resized to 100x100, and histogram-equalized (`face_service.py:22-26`)
+3. **Feature Extraction** - Local Binary Pattern (LBP) texture descriptor computes a 256-dimensional histogram (`face_service.py:52-83`)
+4. **Matching** - Cosine distance compares captured encoding against stored encodings, threshold: 0.55 (`face_service.py:128-153`)
 
 ### Image Similarity Search
 
-1. **Feature Extraction** - MobileNetV2 (pretrained on ImageNet) strips its classification head, outputting a 1280-dimensional feature vector per image
-2. **Comparison** - Cosine similarity ranks all stored vectors against the query
+> Code: `services/image_search_service.py`
+
+1. **Feature Extraction** - MobileNetV2 (pretrained on ImageNet) strips its classification head, outputting a 1280-dimensional feature vector per image (`image_search_service.py:11-49`)
+2. **Comparison** - Cosine similarity ranks all stored vectors against the query (`image_search_service.py:75-106`)
 3. **Results** - Top 5 most similar images returned with similarity percentages
 
 ### Image Captioning
 
-1. **Input** - Base64-encoded image passed to BLIP processor
-2. **Generation** - Three different text prompts generate diverse captions
-3. **Output** - Unique captions are combined into a single natural language description
+> Code: `services/image_search_service.py`
+
+1. **Input** - Base64-encoded image passed to BLIP processor (`image_search_service.py:141-151`)
+2. **Generation** - Three different text prompts generate diverse captions (`image_search_service.py:153-165`)
+3. **Output** - Unique captions are combined into a single natural language description (`image_search_service.py:167-168`)
 
 ## API Endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Dashboard |
-| GET | `/login` | Login page |
-| GET | `/register` | Registration page |
-| GET | `/search` | Image search page |
-| GET | `/scan` | Face scan page |
-| POST | `/api/capture` | Capture and encode a face photo |
-| POST | `/api/register` | Register a new user with face encodings |
-| POST | `/api/face_login` | Authenticate via face recognition |
-| POST | `/api/email_login` | Authenticate via email/password |
-| POST | `/api/image_search` | Find similar images |
-| POST | `/api/analyze_image` | Generate image caption |
-| GET | `/api/users` | List all registered users |
+> Code: `main.py:14-233`
+
+| Method | Endpoint | Description | Route |
+|---|---|---|---|
+| GET | `/` | Dashboard | `main.py:14-16` |
+| GET | `/login` | Login page | `main.py:19-21` |
+| GET | `/register` | Registration page | `main.py:24-26` |
+| GET | `/search` | Image search page | `main.py:29-31` |
+| GET | `/scan` | Face scan page | `main.py:34-36` |
+| POST | `/api/capture` | Capture and encode a face photo | `main.py:39-70` |
+| POST | `/api/register` | Register a new user with face encodings | `main.py:73-107` |
+| POST | `/api/face_login` | Authenticate via face recognition | `main.py:110-143` |
+| POST | `/api/email_login` | Authenticate via email/password | `main.py:146-172` |
+| POST | `/api/image_search` | Find similar images | `main.py:194-215` |
+| POST | `/api/analyze_image` | Generate image caption | `main.py:218-233` |
+| GET | `/api/users` | List all registered users | `main.py:175-186` |
 
 ## Configuration
+
+> Code: `config.py:1-12`
 
 Edit `config.py`:
 
 ```python
-THRESHOLD = 0.55  # Face matching distance threshold (lower = stricter)
+THRESHOLD = 0.55  # Face matching distance threshold (lower = stricter) — config.py:9
 ```
 
 ## Requirements
@@ -153,3 +181,16 @@ THRESHOLD = 0.55  # Face matching distance threshold (lower = stricter)
 - Python 3.10+
 - No GPU required
 - No internet required (after initial model download)
+
+### Initial Model Downloads
+
+On first run, two models are downloaded from the internet. After that, they are cached locally and never fetched again.
+
+| Model | Source | Size | Used In | Purpose |
+|---|---|---|---|---|
+| MobileNetV2 | PyTorch Hub | ~14 MB | `image_search_service.py:15` | Image feature extraction for similarity search |
+| BLIP (base) | HuggingFace Hub | ~990 MB | `image_search_service.py:35-36` | Image captioning text generation |
+
+The OpenCV Haar Cascade (`haarcascade_frontalface_default.xml`) is bundled with the `opencv-python` package — no extra download needed (`face_service.py:17`).
+
+Once downloaded, all models load from local cache. The code uses `local_files_only=True` for BLIP to ensure it never attempts internet access after the first run (`image_search_service.py:35`).

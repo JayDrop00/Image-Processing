@@ -17,58 +17,405 @@
 {% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header">
-        <div class="card-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6l2-2h6a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/><circle cx="9" cy="11" r="2.2"/><path d="m20 16-3.5-3.5-2.5 2.5-1.5-1.5L4 18"/></svg>
+<style>
+
+    .is-page-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .is-card {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 20px;
+    }
+
+    .is-section-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 0 10px;
+    }
+
+    /* ── TOP CARD ── */
+    .is-top-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .is-top-card .card-header {
+        flex-shrink: 0;
+        margin-bottom: 16px;
+    }
+
+    .is-input-row {
+        display: flex;
+        gap: 14px;
+        flex: 1;
+        min-height: 0;
+    }
+
+    /* ── Upload box ── */
+    .is-box-upload {
+        flex: 0 0 40%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .is-upload-zone {
+        flex: 1;
+        border: 2px dashed rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+        background: rgba(255, 255, 255, 0.03);
+        text-align: center;
+        padding: 0 16px;
+        min-height: 180px;
+    }
+
+    .is-upload-zone:hover {
+        border-color: var(--accent, #7c6ff7);
+        background: rgba(124, 111, 247, 0.08);
+    }
+
+    .is-upload-zone .iz-icon {
+        font-size: 26px;
+        opacity: 0.65;
+        line-height: 1;
+    }
+
+    .is-upload-zone p {
+        margin: 0;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.5);
+        line-height: 1.4;
+    }
+
+    .is-upload-zone p.iz-sub {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.28);
+    }
+
+    .is-btn-search {
+        width: 100%;
+        flex-shrink: 0;
+    }
+
+    /* ── Preview box ── */
+    .is-box-preview {
+        flex: 0 0 60%;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .is-preview-inner {
+        flex: 1;
+        border-radius: 10px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px dashed rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 260px;
+        position: relative;
+    }
+
+    .is-preview-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: rgba(255, 255, 255, 0.22);
+        font-size: 12px;
+        pointer-events: none;
+    }
+
+    .is-preview-placeholder .iz-ph-icon {
+        font-size: 26px;
+        opacity: 0.4;
+    }
+
+    .is-preview-inner img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: none;
+        padding: 8px;
+    }
+
+    .is-preview-inner img.iz-visible {
+        display: block;
+    }
+
+    /* ── STATUS ── */
+    .is-status {
+        display: none;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    .is-status.iz-visible  { display: block; }
+    .is-status.iz-success  {
+        background: rgba(16, 185, 129, 0.1);
+        color: #6ee7b7;
+        border: 1px solid rgba(16, 185, 129, 0.18);
+    }
+    .is-status.iz-error    {
+        background: rgba(239, 68, 68, 0.1);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.18);
+    }
+
+    /* ── RESULTS CARD ── */
+    .is-results-card {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .is-results-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+    }
+
+    .is-results-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.3);
+    }
+
+    .is-results-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        max-height: 420px;
+        overflow-y: auto;
+        padding-right: 2px;
+    }
+
+    .is-results-grid::-webkit-scrollbar       { width: 4px; }
+    .is-results-grid::-webkit-scrollbar-track { background: transparent; }
+    .is-results-grid::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+    }
+
+    .iz-result-card {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1.5px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.06);
+        display: flex;
+        flex-direction: column;
+        transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .iz-result-card:hover {
+        border-color: rgba(124, 111, 247, 0.4);
+        box-shadow: 0 4px 16px rgba(124, 111, 247, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .iz-result-card img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        display: block;
+    }
+
+    .iz-result-meta {
+        padding: 7px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        flex-shrink: 0;
+        background: rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(4px);
+    }
+
+    .iz-result-name {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.4);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .iz-score-badge {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--accent, #7c6ff7);
+        background: rgba(124, 111, 247, 0.15);
+        padding: 2px 7px;
+        border-radius: 20px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .iz-grid-empty {
+        grid-column: span 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 48px 0;
+        color: rgba(255, 255, 255, 0.22);
+        font-size: 13px;
+    }
+
+    .iz-grid-empty .iz-em-icon {
+        font-size: 32px;
+        opacity: 0.3;
+    }
+
+    .iz-spinner {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border: 2px solid currentColor;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: iz-spin 0.7s linear infinite;
+        vertical-align: -2px;
+        margin-right: 6px;
+    }
+
+    @keyframes iz-spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 700px) {
+        .is-input-row       { flex-direction: column; }
+        .is-box-upload      { width: 100%; }
+        .is-preview-inner   { min-height: 200px; }
+        .is-results-grid    { max-height: none; }
+    }
+
+</style>
+
+<!-- ═══════════════════════════════════════════
+     PAGE STACK
+     ═══════════════════════════════════════════ -->
+<div class="is-page-stack">
+
+    <!-- ══ TOP CARD: header + upload + preview ══ -->
+    <div class="is-card is-top-card card">
+
+        <div class="card-header" style="margin-bottom:16px;">
+            <div class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 6h6l2-2h6a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/>
+                    <circle cx="9" cy="11" r="2.2"/>
+                    <path d="m20 16-3.5-3.5-2.5 2.5-1.5-1.5L4 18"/>
+                </svg>
+            </div>
+            <div class="compact-pill">Visual matching • Similar results</div>
+            <h1>Image Search</h1>
+            <p>Upload an image to find similar images in the database</p>
         </div>
-        <div class="compact-pill">Visual matching • Similar results</div>
-        <h1>Image Search</h1>
-        <p>Upload an image to find similar images in the database</p>
-    </div>
 
-    <div class="status-msg" id="statusMsg"></div>
+        <div class="is-input-row">
 
-    <div class="upload-zone" id="uploadZone">
-        <div class="icon">&#128193;</div>
-        <p>Drag &amp; drop an image here</p>
-        <p class="sub">or click to browse</p>
-        <input type="file" id="fileInput" accept="image/*" style="display:none;">
-    </div>
+            <!-- CONTAINER 1: Drop zone -->
+            <div class="is-box-upload">
+                <p class="is-section-label">Upload Image</p>
+                <div class="is-upload-zone" id="uploadZone">
+                    <div class="iz-icon">&#128193;</div>
+                    <p>Drag &amp; drop an image here</p>
+                    <p class="iz-sub">or click to browse</p>
+                    <input type="file" id="fileInput" accept="image/*" style="display:none;">
+                </div>
+                <button class="btn btn-primary is-btn-search" id="searchBtn" disabled>
+                    Search Similar Images
+                </button>
+            </div>
 
-    <img class="preview-img" id="previewImg" alt="Preview">
+            <!-- CONTAINER 2: Preview -->
+            <div class="is-box-preview">
+                <p class="is-section-label">Preview</p>
+                <div class="is-preview-inner">
+                    <div class="is-preview-placeholder" id="previewPlaceholder">
+                        <span class="iz-ph-icon">🖼️</span>
+                        <span>No image selected</span>
+                    </div>
+                    <img id="previewImg" alt="Preview">
+                </div>
+            </div>
 
-    <button class="btn btn-primary" id="searchBtn" disabled>Search Similar Images</button>
+        </div><!-- /.is-input-row -->
+    </div><!-- /.is-top-card -->
 
-    <div class="results-grid" id="resultsGrid"></div>
-</div>
+    <!-- ══ STATUS (between the two cards) ══ -->
+    <div class="is-status" id="statusMsg"></div>
+
+    <!-- ══ BOTTOM CARD: similar images — fully separate ══ -->
+    <div class="is-card is-results-card card">
+        <div class="is-results-header">
+            <span class="is-results-label" id="resultsLabel">Similar Images</span>
+        </div>
+        <div class="is-results-grid" id="resultsGrid">
+            <div class="iz-grid-empty">
+                <span class="iz-em-icon">🔍</span>
+                <span>Results will appear here after a search</span>
+            </div>
+        </div>
+    </div><!-- /.is-results-card -->
+
+</div><!-- /.is-page-stack -->
+
 {% endblock %}
 
 {% block scripts %}
 <script>
-    const uploadZone = document.getElementById("uploadZone");
-    const fileInput = document.getElementById("fileInput");
-    const previewImg = document.getElementById("previewImg");
-    const searchBtn = document.getElementById("searchBtn");
-    const resultsGrid = document.getElementById("resultsGrid");
-    const statusMsg = document.getElementById("statusMsg");
+    const uploadZone         = document.getElementById("uploadZone");
+    const fileInput          = document.getElementById("fileInput");
+    const previewImg         = document.getElementById("previewImg");
+    const previewPlaceholder = document.getElementById("previewPlaceholder");
+    const searchBtn          = document.getElementById("searchBtn");
+    const resultsGrid        = document.getElementById("resultsGrid");
+    const statusMsg          = document.getElementById("statusMsg");
+    const resultsLabel       = document.getElementById("resultsLabel");
 
     let selectedFile = null;
 
+    /* ── Status helpers ── */
     function showStatus(msg, type) {
         statusMsg.textContent = msg;
-        statusMsg.className = "status-msg visible " + type;
+        statusMsg.className = "is-status iz-visible iz-" + type;
     }
-
     function hideStatus() {
-        statusMsg.className = "status-msg";
+        statusMsg.className = "is-status";
     }
 
+    /* ── Upload zone interactions ── */
     uploadZone.addEventListener("click", () => fileInput.click());
 
     uploadZone.addEventListener("dragover", (e) => {
         e.preventDefault();
-        uploadZone.style.borderColor = "var(--accent)";
+        uploadZone.style.borderColor = "var(--accent, #7c6ff7)";
     });
 
     uploadZone.addEventListener("dragleave", () => {
@@ -79,9 +426,7 @@
         e.preventDefault();
         uploadZone.style.borderColor = "";
         const file = e.dataTransfer.files[0];
-        if (file && file.type.startsWith("image/")) {
-            showPreview(file);
-        }
+        if (file && file.type.startsWith("image/")) showPreview(file);
     });
 
     fileInput.addEventListener("change", (e) => {
@@ -89,26 +434,33 @@
         if (file) showPreview(file);
     });
 
+    /* ── Show preview ── */
     function showPreview(file) {
         selectedFile = file;
         const reader = new FileReader();
         reader.onload = (e) => {
             previewImg.src = e.target.result;
-            previewImg.style.display = "block";
+            previewImg.classList.add("iz-visible");
+            previewPlaceholder.style.display = "none";
             searchBtn.disabled = false;
-            uploadZone.innerHTML = '<div class="icon">&#9989;</div><p>Image loaded</p><p class="sub">Click to change</p>';
-            uploadZone.appendChild(fileInput);
         };
         reader.readAsDataURL(file);
-        resultsGrid.innerHTML = "";
+
+        resultsGrid.innerHTML = `
+            <div class="iz-grid-empty">
+                <span class="iz-em-icon">🔍</span>
+                <span>Results will appear here after a search</span>
+            </div>`;
+        resultsLabel.textContent = "Similar Images";
         hideStatus();
     }
 
+    /* ── Search ── */
     searchBtn.addEventListener("click", async () => {
         if (!selectedFile) return;
 
         searchBtn.disabled = true;
-        searchBtn.innerHTML = '<span class="spinner"></span> Searching...';
+        searchBtn.innerHTML = '<span class="iz-spinner"></span> Searching...';
         resultsGrid.innerHTML = "";
         hideStatus();
 
@@ -124,10 +476,18 @@
                 const data = await res.json();
 
                 if (data.success) {
-                    showStatus(`Found ${data.results.length} similar images (compared against ${data.total_compared})`, "success");
+                    showStatus(
+                        `Found ${data.results.length} similar images (compared against ${data.total_compared})`,
+                        "success"
+                    );
                     renderResults(data.results);
                 } else {
                     showStatus(data.error || "Search failed", "error");
+                    resultsGrid.innerHTML = `
+                        <div class="iz-grid-empty">
+                            <span class="iz-em-icon">⚠️</span>
+                            <span>No results to display</span>
+                        </div>`;
                 }
             } catch (err) {
                 showStatus("Network error: " + err.message, "error");
@@ -139,17 +499,30 @@
         reader.readAsDataURL(selectedFile);
     });
 
+    /* ── Render 2-col grid ── */
     function renderResults(results) {
         resultsGrid.innerHTML = "";
-        results.forEach((r, i) => {
+        resultsLabel.textContent = `Similar Images (${results.length})`;
+
+        if (results.length === 0) {
+            resultsGrid.innerHTML = `
+                <div class="iz-grid-empty">
+                    <span class="iz-em-icon">🙁</span>
+                    <span>No similar images found</span>
+                </div>`;
+            return;
+        }
+
+        results.forEach((r) => {
             const card = document.createElement("div");
-            card.className = "result-card";
+            card.className = "iz-result-card";
             const imgName = encodeURIComponent(r.image_name);
             card.innerHTML = `
                 <img src="/datasets/${imgName}" alt="${r.image_name}" loading="lazy">
-                <div class="score">${r.similarity}% match</div>
-                <div class="label">${r.image_name}</div>
-            `;
+                <div class="iz-result-meta">
+                    <span class="iz-result-name">${r.image_name}</span>
+                    <span class="iz-score-badge">${r.similarity}%</span>
+                </div>`;
             resultsGrid.appendChild(card);
         });
     }
