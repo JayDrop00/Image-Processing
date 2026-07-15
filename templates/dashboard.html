@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Image Processing Dashboard{% endblock %}
+
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    <div class="dashboard-card">
+        <div class="dashboard-badge">Image AI Platform</div>
+        <h1>Choose your image processing experience</h1>
+        <p>Access face recognition, image search, and live image analysis in one streamlined dashboard.</p>
+
+        <div class="dashboard-grid">
+            <a href="/login" class="feature-card feature-card--face">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/>
+                        <circle cx="12" cy="13" r="3.5"/>
+                    </svg>
+                </div>
+                <h3>Face Recognition Login</h3>
+                <p>Sign in instantly with face-based authentication and a secure live camera flow.</p>
+                <span class="feature-link">Open login →</span>
+            </a>
+
+            <a href="/search" class="feature-card feature-card--search">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 6h6l2-2h6a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/>
+                        <circle cx="9" cy="11" r="2.2"/>
+                        <path d="m20 16-3.5-3.5-2.5 2.5-1.5-1.5L4 18"/>
+                    </svg>
+                </div>
+                <h3>Image Search</h3>
+                <p>Upload a photo and discover visually similar images from the database.</p>
+                <span class="feature-link">Search now →</span>
+            </a>
+
+            <a href="/scan" class="feature-card feature-card--scan">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="6" width="18" height="12" rx="3"/>
+                        <path d="M8 6V4h8v2"/>
+                        <circle cx="12" cy="12" r="3.5"/>
+                    </svg>
+                </div>
+                <h3>Capture & Analyze</h3>
+                <p>Use your camera to capture an image and generate a meaningful description.</p>
+                <span class="feature-link">Start scan →</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

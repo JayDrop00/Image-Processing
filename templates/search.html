@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Image Search - Face Recognition System{% endblock %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block hero %}
+<div class="page-hero">
+    <div class="hero-badge">Visual search</div>
+    <h2>Upload an image and discover similar matches in seconds</h2>
+    <p>A cleaner, more premium search flow built around image comparison and discovery.</p>
+    <div class="hero-metrics">
+        <span class="hero-chip">Image upload</span>
+        <span class="hero-chip">Similarity results</span>
+        <span class="hero-chip">Compact gallery</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6l2-2h6a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/><circle cx="9" cy="11" r="2.2"/><path d="m20 16-3.5-3.5-2.5 2.5-1.5-1.5L4 18"/></svg>
+        </div>
+        <div class="compact-pill">Visual matching • Similar results</div>
+        <h1>Image Search</h1>
+        <p>Upload an image to find similar images in the database</p>
+    </div>
+
+    <div class="status-msg" id="statusMsg"></div>
+
+    <div class="upload-zone" id="uploadZone">
+        <div class="icon">&#128193;</div>
+        <p>Drag &amp; drop an image here</p>
+        <p class="sub">or click to browse</p>
+        <input type="file" id="fileInput" accept="image/*" style="display:none;">
+    </div>
+
+    <img class="preview-img" id="previewImg" alt="Preview">
+
+    <button class="btn btn-primary" id="searchBtn" disabled>Search Similar Images</button>
+
+    <div class="results-grid" id="resultsGrid"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const uploadZone = document.getElementById("uploadZone");
+    const fileInput = document.getElementById("fileInput");
+    const previewImg = document.getElementById("previewImg");
+    const searchBtn = document.getElementById("searchBtn");
+    const resultsGrid = document.getElementById("resultsGrid");
+    const statusMsg = document.getElementById("statusMsg");
+
+    let selectedFile = null;
+
+    function showStatus(msg, type) {
+        statusMsg.textContent = msg;
+        statusMsg.className = "status-msg visible " + type;
+    }
+
+    function hideStatus() {
+        statusMsg.className = "status-msg";
+    }
+
+    uploadZone.addEventListener("click", () => fileInput.click());
+
+    uploadZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadZone.style.borderColor = "var(--accent)";
+    });
+
+    uploadZone.addEventListener("dragleave", () => {
+        uploadZone.style.borderColor = "";
+    });
+
+    uploadZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadZone.style.borderColor = "";
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith("image/")) {
+            showPreview(file);
+        }
+    });
+
+    fileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) showPreview(file);
+    });
+
+    function showPreview(file) {
+        selectedFile = file;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            previewImg.src = e.target.result;
+            previewImg.style.display = "block";
+            searchBtn.disabled = false;
+            uploadZone.innerHTML = '<div class="icon">&#9989;</div><p>Image loaded</p><p class="sub">Click to change</p>';
+            uploadZone.appendChild(fileInput);
+        };
+        reader.readAsDataURL(file);
+        resultsGrid.innerHTML = "";
+        hideStatus();
+    }
+
+    searchBtn.addEventListener("click", async () => {
+        if (!selectedFile) return;
+
+        searchBtn.disabled = true;
+        searchBtn.innerHTML = '<span class="spinner"></span> Searching...';
+        resultsGrid.innerHTML = "";
+        hideStatus();
+
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            const base64 = e.target.result;
+            try {
+                const res = await fetch("/api/image_search", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ image: base64 })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    showStatus(`Found ${data.results.length} similar images (compared against ${data.total_compared})`, "success");
+                    renderResults(data.results);
+                } else {
+                    showStatus(data.error || "Search failed", "error");
+                }
+            } catch (err) {
+                showStatus("Network error: " + err.message, "error");
+            } finally {
+                searchBtn.disabled = false;
+                searchBtn.innerHTML = "Search Similar Images";
+            }
+        };
+        reader.readAsDataURL(selectedFile);
+    });
+
+    function renderResults(results) {
+        resultsGrid.innerHTML = "";
+        results.forEach((r, i) => {
+            const card = document.createElement("div");
+            card.className = "result-card";
+            const imgName = encodeURIComponent(r.image_name);
+            card.innerHTML = `
+                <img src="/datasets/${imgName}" alt="${r.image_name}" loading="lazy">
+                <div class="score">${r.similarity}% match</div>
+                <div class="label">${r.image_name}</div>
+            `;
+            resultsGrid.appendChild(card);
+        });
+    }
+</script>
+{% endblock %}

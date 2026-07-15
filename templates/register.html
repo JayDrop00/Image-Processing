@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Register - Face Recognition System{% endblock %}
+
+{% block hero %}
+<div class="page-hero">
+    <div class="hero-badge">Face enrollment</div>
+    <h2>Build your profile with a polished, guided capture flow</h2>
+    <p>Capture multiple poses with clear guidance and a modern experience tailored for image processing.</p>
+    <div class="hero-metrics">
+        <span class="hero-chip">Multi-pose capture</span>
+        <span class="hero-chip">Lighting guidance</span>
+        <span class="hero-chip">Secure setup</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <div class="compact-pill">Face capture • Secure setup</div>
+        <h1>Create Account</h1>
+        <p>Register with your face and details</p>
+    </div>
+
+    <div id="regStatus" class="status-msg"></div>
+
+    <form id="registerForm">
+        <div class="form-group">
+            <label for="regName">Full Name</label>
+            <input type="text" id="regName" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+            <label for="regEmail">Email</label>
+            <input type="email" id="regEmail" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+            <label for="regPassword">Password</label>
+            <input type="password" id="regPassword" placeholder="Choose a password" required>
+        </div>
+    </form>
+
+    <div class="divider">Face Registration</div>
+
+    <div class="camera-container">
+        <video id="regVideo" autoplay playsinline muted></video>
+        <canvas id="regCanvas" style="display:none;"></canvas>
+        <div class="face-guide" id="regGuide"></div>
+        <div class="countdown-overlay" id="regCountdown"></div>
+    </div>
+
+    <div class="instruction" id="regInstruction">Fill in your details, then the camera will activate and also please ensure proper lighting.</div>
+
+    <div class="pose-progress">
+        <div class="pose-item">
+            <div class="pose-thumb active" id="pose-front">
+                <span style="font-size:1.5rem;">+</span>
+            </div>
+            <span class="pose-label" id="label-front">Front</span>
+        </div>
+        <div class="pose-item">
+            <div class="pose-thumb" id="pose-left_tilt">
+                <span style="font-size:1.5rem;">+</span>
+            </div>
+            <span class="pose-label" id="label-left_tilt">Left</span>
+        </div>
+        <div class="pose-item">
+            <div class="pose-thumb" id="pose-right_tilt">
+                <span style="font-size:1.5rem;">+</span>
+            </div>
+            <span class="pose-label" id="label-right_tilt">Right</span>
+        </div>
+    </div>
+
+    <button class="btn btn-primary" id="startRegBtn">Start Face Registration</button>
+    <button class="btn btn-success hidden" id="registerBtn" style="margin-top:8px;">Register Account</button>
+
+    <div class="card-footer">
+        Already have an account? <a href="/login">Login here</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+<script>
+    let regCam = null;
+    let cameraStarted = false;
+
+    document.getElementById("startRegBtn").addEventListener("click", async () => {
+        const name = document.getElementById("regName").value.trim();
+        const email = document.getElementById("regEmail").value.trim();
+        const password = document.getElementById("regPassword").value;
+
+        if (!name || !email || !password) {
+            const statusEl = document.getElementById("regStatus");
+            statusEl.className = "status-msg visible error";
+            statusEl.textContent = "Please fill in all fields first";
+            return;
+        }
+
+        if (!cameraStarted) {
+            regCam = initRegisterCamera();
+            const started = await regCam.start();
+            if (started) {
+                cameraStarted = true;
+                document.getElementById("startRegBtn").textContent = "Re-start Camera";
+                document.getElementById("regInstruction").textContent = "Look straight at the camera";
+            } else {
+                const statusEl = document.getElementById("regStatus");
+                statusEl.className = "status-msg visible error";
+                statusEl.textContent = "Could not access camera. Please allow camera permission.";
+            }
+        } else {
+            regCam.reset();
+            regCam.start();
+        }
+    });
+
+    document.getElementById("registerBtn").addEventListener("click", async () => {
+        if (!regCam || !regCam._capturedData || regCam._capturedData.length < 3) {
+            return;
+        }
+
+        const name = document.getElementById("regName").value.trim();
+        const email = document.getElementById("regEmail").value.trim();
+        const password = document.getElementById("regPassword").value;
+        const statusEl = document.getElementById("regStatus");
+        const btn = document.getElementById("registerBtn");
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Registering...';
+        statusEl.className = "status-msg visible info";
+        statusEl.textContent = "Creating your account...";
+
+        const poses = regCam._capturedData.map(p => ({
+            pose_type: p.pose_type,
+            encoding: p.encoding,
+            photo_path: p.photo_path
+        }));
+
+        try {
+            const resp = await fetch("/api/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, email, password, poses })
+            });
+            const result = await resp.json();
+
+            if (result.success) {
+                statusEl.className = "status-msg visible success";
+                statusEl.textContent = "Registration successful! Redirecting to login...";
+                setTimeout(() => { window.location.href = "/login"; }, 1500);
+            } else {
+                statusEl.className = "status-msg visible error";
+                statusEl.textContent = result.error || "Registration failed";
+                btn.disabled = false;
+                btn.innerHTML = "Register Account";
+            }
+        } catch (err) {
+            statusEl.className = "status-msg visible error";
+            statusEl.textContent = "Connection error. Try again.";
+            btn.disabled = false;
+            btn.innerHTML = "Register Account";
+        }
+    });
+</script>
+{% endblock %}
