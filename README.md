@@ -144,8 +144,8 @@ The app starts at `http://127.0.0.1:5000`.
 > Code: `services/image_search_service.py`
 
 1. **Input** - Base64-encoded image passed to BLIP processor (`image_search_service.py:141-151`)
-2. **Generation** - Three different text prompts generate diverse captions (`image_search_service.py:153-165`)
-3. **Output** - Unique captions are combined into a single natural language description (`image_search_service.py:167-168`)
+2. **Generation** - BLIP generates a single caption using the prompt "a photo of" (`image_search_service.py:153-156`)
+3. **Output** - One concise sentence describing the image content (`image_search_service.py:157`)
 
 ## API Endpoints
 
