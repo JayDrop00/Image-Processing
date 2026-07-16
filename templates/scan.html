@@ -69,13 +69,18 @@
     captureBtn.addEventListener("click", async () => {
         captureBtn.disabled = true;
         captureBtn.innerHTML = '<span class="spinner"></span> Analyzing...';
-        captionOutput.innerHTML = '<div class="scan-item"><span>Analyzing image...</span></div>';
 
         const ctx = scanCanvas.getContext("2d");
         scanCanvas.width = scanVideo.videoWidth;
         scanCanvas.height = scanVideo.videoHeight;
         ctx.drawImage(scanVideo, 0, 0);
         const dataUrl = scanCanvas.toDataURL("image/jpeg", 0.85);
+
+        captionOutput.innerHTML = `
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+                <img src="${dataUrl}" style="flex:0 0 40%;max-width:40%;border-radius:8px;border:1px solid rgba(255,255,255,0.1);object-fit:contain;">
+                <div class="scan-item" style="flex:0 0 60%;max-width:60%;"><span>Analyzing image...</span></div>
+            </div>`;
 
         try {
             const res = await fetch("/api/analyze_image", {
@@ -86,9 +91,17 @@
             const data = await res.json();
 
             if (data.success && data.caption) {
-                captionOutput.innerHTML = '<div class="scan-item"><span>' + data.caption + '</span></div>';
+                captionOutput.innerHTML = `
+                    <div style="display:flex;gap:12px;align-items:flex-start;">
+                        <img src="${dataUrl}" style="flex:0 0 40%;max-width:40%;border-radius:8px;border:1px solid rgba(255,255,255,0.1);object-fit:contain;">
+                        <div class="scan-item" style="flex:0 0 60%;max-width:60%;"><span>${data.caption}</span></div>
+                    </div>`;
             } else {
-                captionOutput.innerHTML = '<div class="scan-item"><span>Could not describe the image</span></div>';
+                captionOutput.innerHTML = `
+                    <div style="display:flex;gap:12px;align-items:flex-start;">
+                        <img src="${dataUrl}" style="flex:0 0 40%;max-width:40%;border-radius:8px;border:1px solid rgba(255,255,255,0.1);object-fit:contain;">
+                        <div class="scan-item" style="flex:0 0 60%;max-width:60%;"><span>Could not describe the image</span></div>
+                    </div>`;
             }
         } catch (err) {
             captionOutput.innerHTML = '<div class="scan-item"><span>Error analyzing image</span></div>';

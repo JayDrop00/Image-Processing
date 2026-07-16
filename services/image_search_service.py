@@ -139,7 +139,7 @@ def classify_image(base64_string, top_n=5):
 
 
 def caption_image(base64_string):
-    """Generate a detailed natural language caption describing the image using BLIP."""
+    """Generate a natural language caption describing the image using BLIP."""
     if "," in base64_string:
         base64_string = base64_string.split(",")[1]
 
@@ -150,19 +150,8 @@ def caption_image(base64_string):
         print(f"Error decoding base64: {e}")
         return None
 
-    prompts = [
-        "a photo of",
-        "the image shows",
-        "this picture contains",
-    ]
-
-    all_captions = []
-    for prompt in prompts:
-        inputs = _caption_processor(pil_image, prompt, return_tensors="pt")
-        with torch.no_grad():
-            output_ids = _caption_model.generate(**inputs, max_new_tokens=150, num_beams=5, no_repeat_ngram_size=3)
-        caption = _caption_processor.decode(output_ids[0], skip_special_tokens=True)
-        all_captions.append(caption)
-
-    unique_captions = list(dict.fromkeys(all_captions))
-    return " ".join(unique_captions)
+    inputs = _caption_processor(pil_image, "a photo of", return_tensors="pt")
+    with torch.no_grad():
+        output_ids = _caption_model.generate(**inputs, max_new_tokens=100, num_beams=5, no_repeat_ngram_size=3)
+    caption = _caption_processor.decode(output_ids[0], skip_special_tokens=True)
+    return caption

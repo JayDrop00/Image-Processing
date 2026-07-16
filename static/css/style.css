@@ -825,16 +825,17 @@ body.dark-mode .page-hero {
 
 .scan-item {
     padding: 8px 0;
-    font-size: 0.9rem;
+    font-size: 1rem;
     border-bottom: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
     color: var(--text-primary);
-    line-height: 1.5;
+    line-height: 1.6;
 }
 
 .scan-item span {
     flex: 1;
+    font-size: 2.6rem;
 }
 
 .scan-item:last-child {

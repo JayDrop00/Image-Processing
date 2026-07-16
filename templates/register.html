@@ -106,7 +106,7 @@
             const started = await regCam.start();
             if (started) {
                 cameraStarted = true;
-                document.getElementById("startRegBtn").textContent = "Re-start Camera";
+                document.getElementById("startRegBtn").textContent = "Scan Face";
                 document.getElementById("regInstruction").textContent = "Look straight at the camera";
             } else {
                 const statusEl = document.getElementById("regStatus");

@@ -156,13 +156,6 @@ class CameraManager {
         if (this.onCapture) {
             this.onCapture(dataUrl, this.capturedImages.length - 1);
         }
-
-        setTimeout(() => {
-            this.isCapturing = false;
-            if (this.autoCaptureEnabled) {
-                this.startFaceDetection();
-            }
-        }, 1500);
     }
 
     manualCapture() {
@@ -210,16 +203,18 @@ function initLoginCamera() {
                 statusEl.className = "instruction success";
                 setTimeout(() => {
                     window.location.href = "/";
-                }, 1500);
+                }, 3000);
             } else {
                 statusEl.textContent = result.error || "Face not recognized";
                 statusEl.className = "instruction error";
+                cam.isCapturing = false;
                 scanBtn.disabled = false;
                 scanBtn.innerHTML = "&#x1f4f7; Retry Scan";
             }
         } catch (err) {
             statusEl.textContent = "Connection error. Try again.";
             statusEl.className = "instruction error";
+            cam.isCapturing = false;
             scanBtn.disabled = false;
             scanBtn.innerHTML = "&#x1f4f7; Retry Scan";
         }
